@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { getAllArticles } from "../service/firebase.service";
-import { useLanguage } from "@/app/context/LanguageContext";
+import { useLanguage, type Language } from "@/app/context/LanguageContext";
 import englishStories from "@/public/locales/en/stories.json";
 import thaiStories from "@/public/locales/th/stories.json";
 
@@ -13,12 +13,15 @@ interface Story {
   id: string;
   photos: string[];
   title: string;
+  titleThai: string;
   tags: string[];
   description: string;
+  descriptionThai: string;
 }
 
 interface StoryCardProps extends Story {
   copy: typeof englishStories;
+  language: Language;
 }
 
 const StoryCard: React.FC<StoryCardProps> = ({
@@ -27,7 +30,10 @@ const StoryCard: React.FC<StoryCardProps> = ({
   title,
   tags,
   description,
+  titleThai,
+  descriptionThai,
   copy,
+  language,
 }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const router = useRouter();
@@ -83,7 +89,7 @@ const StoryCard: React.FC<StoryCardProps> = ({
       <div className="p-5 flex flex-col justify-between flex-grow">
         <div>
           <h2 className="font-bold text-lg mb-2 line-clamp-2">
-            {title || copy.untitledStory}
+            {(language === "th" ? titleThai || title : title) || copy.untitledStory}
           </h2>
           <div className="flex flex-wrap gap-2 mb-3">
             {tags.map((tag, i) => (
@@ -96,7 +102,7 @@ const StoryCard: React.FC<StoryCardProps> = ({
             ))}
           </div>
           <p className="text-sm text-gray-700 leading-relaxed line-clamp-3">
-            {description}...
+            {(language === "th" ? descriptionThai || description : description)}...
           </p>
         </div>
         <div className="flex justify-end mt-4">
@@ -127,6 +133,8 @@ const StoriesPage = () => {
       const articles = await getAllArticles();
       const mappedStories = articles.map((article: any) => {
         const descriptionWords = article.para1?.split(" ").slice(0, 40).join(" ") || "";
+        const descriptionThaiWords =
+          article.para1_thai?.split(" ").slice(0, 40).join(" ") || "";
         const tagsArray = article.tags
           ? article.tags.split(",").map((tag: string) => tag.trim().toLowerCase())
           : [];
@@ -135,8 +143,10 @@ const StoriesPage = () => {
           id: article.id,
           photos: [article.mainImageLink, article.secondImageLink].filter(Boolean),
           title: article.title || "",
+          titleThai: article.title_thai || "",
           tags: tagsArray,
           description: descriptionWords,
+          descriptionThai: descriptionThaiWords,
         };
       });
       setStories(mappedStories);
@@ -200,7 +210,7 @@ const StoriesPage = () => {
       ) : (
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {paginatedStories.map((story) => (
-            <StoryCard key={story.id} {...story} copy={copy} />
+            <StoryCard key={story.id} {...story} copy={copy} language={language} />
           ))}
         </div>
       )}

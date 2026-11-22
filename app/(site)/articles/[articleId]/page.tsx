@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { getArticleDetails } from "../../service/firebase.service";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { useLanguage } from "@/app/context/LanguageContext";
 
 interface Article {
   id?: string;
@@ -11,6 +12,10 @@ interface Article {
   para1: string;
   para2: string;
   para3: string;
+  title_thai: string;
+  para1_thai: string;
+  para2_thai: string;
+  para3_thai: string;
   mainImageLink: string;
   secondImageLink: string;
   youtubeLink: string;
@@ -19,6 +24,7 @@ interface Article {
 
 export default function Article() {
   const router = useRouter();
+  const { language } = useLanguage();
 
   function goBack() {
     router.back();
@@ -32,6 +38,10 @@ export default function Article() {
     para1: "",
     para2: "",
     para3: "",
+    title_thai: "",
+    para1_thai: "",
+    para2_thai: "",
+    para3_thai: "",
     mainImageLink: "",
     secondImageLink: "",
     youtubeLink: "",
@@ -57,6 +67,10 @@ export default function Article() {
         para1: val.para1 ?? "",
         para2: val.para2 ?? "",
         para3: val.para3 ?? "",
+        title_thai: val.title_thai ?? "",
+        para1_thai: val.para1_thai ?? "",
+        para2_thai: val.para2_thai ?? "",
+        para3_thai: val.para3_thai ?? "",
         mainImageLink: val.mainImageLink ?? "",
         secondImageLink: val.secondImageLink ?? "",
         youtubeLink: val.youtubeLink ?? "",
@@ -73,6 +87,15 @@ export default function Article() {
     return match ? match[1] : "";
   }
 
+  const title =
+    language === "th" ? article.title_thai || article.title : article.title;
+  const paragraph1 =
+    language === "th" ? article.para1_thai || article.para1 : article.para1;
+  const paragraph2 =
+    language === "th" ? article.para2_thai || article.para2 : article.para2;
+  const paragraph3 =
+    language === "th" ? article.para3_thai || article.para3 : article.para3;
+
   return (
     <div className="max-w-4xl mx-auto p-4">
       <div className="bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg p-6 md:p-10 space-y-10">
@@ -86,9 +109,9 @@ export default function Article() {
         </button>
 
         {/* Title */}
-        {article.title && (
+        {title && (
           <h1 className="text-4xl font-bold text-center font-poppins">
-            {article.title}
+            {title}
           </h1>
         )}
 
@@ -102,7 +125,7 @@ export default function Article() {
                 className="float-left mr-6 mb-4 w-72 h-auto rounded-lg shadow-md"
               />
             )}
-            {article.para1}
+            {paragraph1}
           </p>
         </div>
 
@@ -126,7 +149,7 @@ export default function Article() {
 
         {/* Paragraphs 2 & 3 */}
         <div className="text-lg text-gray-700 space-y-6 font-roboto">
-          {article.para2 && <p>{article.para2}</p>}
+          {paragraph2 && <p>{paragraph2}</p>}
 
           {article.secondImageLink && (
             <img
@@ -136,7 +159,7 @@ export default function Article() {
             />
           )}
 
-          {article.para3 && <p>{article.para3}</p>}
+          {paragraph3 && <p>{paragraph3}</p>}
         </div>
 
         {/* Photo Gallery */}
