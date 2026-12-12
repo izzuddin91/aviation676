@@ -3,21 +3,184 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { FaShoppingCart } from "react-icons/fa";
+import { useLanguage } from "@/app/context/LanguageContext";
 import { fetchProduct } from "../../service/firebase.service";
 import styles from "./merchandiseDetail.module.css";
 
 interface ProductData {
   title: string;
+  title_thai: string;
   price: number;
   features: string[];
+  features_thai: string[];
   images: string[];
   description: string;
+  description_thai: string;
+  youtubeLink: string;
 }
 
 const placeholderVariants = ["Option A", "Option B", "Option C"];
 
+const copy = {
+  en: {
+    back: "Back to products",
+    products: "AVIATION676 / PRODUCTS",
+    imageUnavailable: "Image unavailable",
+    previousImage: "Previous image",
+    nextImage: "Next image",
+    chooseImage: "Choose product image",
+    showImage: "Show image",
+    reviews: "Reviews",
+    questionsAnswered: "Answered Questions",
+    noRatings: "No customer ratings yet",
+    order: "Order via WhatsApp",
+    optionPriceRange: "Option price range:",
+    from: "From RM -- to RM --",
+    share: "SHARE",
+    shareProduct: "Share product",
+    copied: "Link copied",
+    shareFailed: "Unable to share right now",
+    saved: "Saved to Wishlist",
+    wishlist: "Add to Wishlist",
+    ordering: "ORDERING",
+    availableOptions: "Available Options",
+    placeholderNote: "Option details are placeholders and can be replaced with product-specific data.",
+    model: "Model #",
+    diameter: "Diameter",
+    engine: "Engine Application",
+    horsepower: "Horsepower",
+    mountingBolts: "Mounting Bolts",
+    partNumber: "Part Number",
+    price: "Price",
+    quantity: "Quantity",
+    buy: "Buy",
+    toBeAdded: "To be added",
+    pending: "Pending",
+    addToCart: "Add to Cart",
+    subtotal: "Subtotal",
+    jumpTo: "JUMP TO",
+    overview: "Overview",
+    construction: "Construction",
+    specifications: "Specifications",
+    documents: "Documents",
+    qa: "Q&A",
+    catalog: "View in Catalog",
+    videoNav: "Video",
+    constructionPlaceholder: "Construction and material information placeholder. Add verified product details here.",
+    engineType: "Engine type",
+    maxRpm: "Maximum RPM",
+    blades: "Number of blades",
+    weight: "System weight",
+    finish: "Standard finish",
+    specSheet: "Spec sheet",
+    manual: "Owner's manual",
+    comingSoon: "Coming soon",
+    noReviews: "No reviews yet",
+    submitReview: "Submit a Review",
+    noQuestions: "No questions yet. Product questions will appear here.",
+    questionPlaceholder: "Have a question?",
+    submit: "Submit",
+    catalogPlaceholder: "Catalog link placeholder.",
+    catalogComingSoon: "Catalog link coming soon",
+    video: "Product video",
+    watchOnYouTube: "Watch on YouTube",
+    language: "Product page language",
+    english: "English",
+    thai: "ไทย",
+  },
+  th: {
+    back: "กลับไปหน้าสินค้า",
+    products: "AVIATION676 / สินค้า",
+    imageUnavailable: "ไม่มีรูปภาพ",
+    previousImage: "รูปก่อนหน้า",
+    nextImage: "รูปถัดไป",
+    chooseImage: "เลือกรูปสินค้า",
+    showImage: "แสดงรูปที่",
+    reviews: "รีวิว",
+    questionsAnswered: "คำถามที่ตอบแล้ว",
+    noRatings: "ยังไม่มีคะแนนจากลูกค้า",
+    order: "สั่งซื้อผ่าน WhatsApp",
+    optionPriceRange: "ช่วงราคาตัวเลือก:",
+    from: "เริ่มต้น RM -- ถึง RM --",
+    share: "แชร์",
+    shareProduct: "แชร์สินค้า",
+    copied: "คัดลอกลิงก์แล้ว",
+    shareFailed: "ไม่สามารถแชร์ได้ในขณะนี้",
+    saved: "บันทึกในรายการโปรดแล้ว",
+    wishlist: "เพิ่มในรายการโปรด",
+    ordering: "การสั่งซื้อ",
+    availableOptions: "ตัวเลือกที่มี",
+    placeholderNote: "รายละเอียดตัวเลือกเป็นข้อมูลตัวอย่าง ซึ่งสามารถแทนที่ด้วยข้อมูลสินค้าได้",
+    model: "รุ่น #",
+    diameter: "เส้นผ่านศูนย์กลาง",
+    engine: "การใช้งานเครื่องยนต์",
+    horsepower: "แรงม้า",
+    mountingBolts: "สลักยึด",
+    partNumber: "หมายเลขชิ้นส่วน",
+    price: "ราคา",
+    quantity: "จำนวน",
+    buy: "ซื้อ",
+    toBeAdded: "รอเพิ่มข้อมูล",
+    pending: "รอดำเนินการ",
+    addToCart: "เพิ่มลงรถเข็น",
+    subtotal: "ยอดรวม",
+    jumpTo: "ไปที่",
+    overview: "ภาพรวม",
+    construction: "โครงสร้าง",
+    specifications: "ข้อมูลจำเพาะ",
+    documents: "เอกสาร",
+    qa: "ถาม-ตอบ",
+    catalog: "ดูในแค็ตตาล็อก",
+    videoNav: "วิดีโอ",
+    constructionPlaceholder: "ข้อมูลโครงสร้างและวัสดุเป็นข้อมูลตัวอย่าง โปรดเพิ่มรายละเอียดสินค้าที่ได้รับการยืนยัน",
+    engineType: "ประเภทเครื่องยนต์",
+    maxRpm: "รอบต่อนาทีสูงสุด",
+    blades: "จำนวนใบพัด",
+    weight: "น้ำหนักระบบ",
+    finish: "พื้นผิวมาตรฐาน",
+    specSheet: "เอกสารข้อมูลจำเพาะ",
+    manual: "คู่มือผู้ใช้",
+    comingSoon: "เร็วๆ นี้",
+    noReviews: "ยังไม่มีรีวิว",
+    submitReview: "ส่งรีวิว",
+    noQuestions: "ยังไม่มีคำถาม คำถามเกี่ยวกับสินค้าจะแสดงที่นี่",
+    questionPlaceholder: "มีคำถามหรือไม่?",
+    submit: "ส่ง",
+    catalogPlaceholder: "พื้นที่สำหรับลิงก์แค็ตตาล็อก",
+    catalogComingSoon: "ลิงก์แค็ตตาล็อกเร็วๆ นี้",
+    video: "วิดีโอสินค้า",
+    watchOnYouTube: "รับชมบน YouTube",
+    language: "ภาษาของหน้าสินค้า",
+    english: "English",
+    thai: "ไทย",
+  },
+} as const;
+
+function getYouTubeVideoId(value: string): string | null {
+  try {
+    const url = new URL(value);
+    const host = url.hostname.replace(/^www\./, "").toLowerCase();
+    let videoId: string | null = null;
+
+    if (host === "youtu.be") {
+      videoId = url.pathname.split("/").filter(Boolean)[0] || null;
+    } else if (host === "youtube.com" || host === "m.youtube.com" || host === "youtube-nocookie.com") {
+      videoId = url.searchParams.get("v");
+      if (!videoId) {
+        videoId = url.pathname.match(/^\/(?:embed|shorts|live|v)\/([^/]+)/)?.[1] || null;
+      }
+    }
+
+    return videoId && /^[\w-]{11}$/.test(videoId) ? videoId : null;
+  } catch {
+    return null;
+  }
+}
+
 const ProductPage: React.FC = () => {
   const router = useRouter();
+  const { language, setLanguage } = useLanguage();
+  const text = copy[language];
   const { merchandiseId } = useParams();
   const [productData, setProductData] = useState<ProductData | null>(null);
   const [currentImage, setCurrentImage] = useState(0);
@@ -40,7 +203,12 @@ const ProductPage: React.FC = () => {
   }, [merchandiseId]);
 
   const handleAddToCart = () => {
-    const message = `Hello, I would like to order:\n- Product: ${productData?.title || "Unknown"}`;
+    const currentTitle = language === "th"
+      ? productData?.title_thai || productData?.title
+      : productData?.title;
+    const message = language === "th"
+      ? `สวัสดี ฉันต้องการสั่งซื้อ:\n- สินค้า: ${currentTitle || "ไม่ทราบชื่อ"}`
+      : `Hello, I would like to order:\n- Product: ${currentTitle || "Unknown"}`;
     const whatsappLink = `https://wa.me/60132711668?text=${encodeURIComponent(message)}`;
     window.open(whatsappLink, "_blank");
   };
@@ -55,13 +223,16 @@ const ProductPage: React.FC = () => {
 
     try {
       if (navigator.share) {
-        await navigator.share({ title: productData.title, url: window.location.href });
+        const currentTitle = language === "th"
+          ? productData.title_thai || productData.title
+          : productData.title;
+        await navigator.share({ title: currentTitle, url: window.location.href });
       } else {
         await navigator.clipboard.writeText(window.location.href);
-        setShareMessage("Link copied");
+        setShareMessage(text.copied);
       }
     } catch {
-      setShareMessage("Unable to share right now");
+      setShareMessage(text.shareFailed);
     }
   };
 
@@ -78,14 +249,35 @@ const ProductPage: React.FC = () => {
 
   if (!productData) return <div>Loading...</div>;
 
+  const title = language === "th"
+    ? productData.title_thai || productData.title
+    : productData.title;
+  const description = language === "th"
+    ? productData.description_thai || productData.description
+    : productData.description;
+  const features = language === "th" && productData.features_thai.length > 0
+    ? productData.features_thai
+    : productData.features;
+  const youtubeVideoId = getYouTubeVideoId(productData.youtubeLink);
+
   return (
     <main className={styles.page}>
-      <button className={styles.backButton} onClick={() => router.back()}>
-        <span aria-hidden="true">←</span> Back to products
-      </button>
+      <div className={styles.pageToolbar}>
+        <button className={styles.backButton} onClick={() => router.back()}>
+          <span aria-hidden="true">←</span> {text.back}
+        </button>
+        <div className={styles.languageToggle} role="group" aria-label={text.language}>
+          <button type="button" onClick={() => setLanguage("en")} aria-pressed={language === "en"}>
+            {text.english}
+          </button>
+          <button type="button" onClick={() => setLanguage("th")} aria-pressed={language === "th"}>
+            {text.thai}
+          </button>
+        </div>
+      </div>
 
       <div className={styles.productGrid}>
-        <section className={styles.gallery} aria-label="Product images">
+        <section className={styles.gallery} aria-label={text.chooseImage}>
           <div className={styles.imageFrame}>
             {productData.images.length > 0 ? (
               <img
@@ -94,21 +286,21 @@ const ProductPage: React.FC = () => {
                 alt={`${productData.title}, image ${currentImage + 1}`}
               />
             ) : (
-              <div className={styles.imagePlaceholder}>Image unavailable</div>
+              <div className={styles.imagePlaceholder}>{text.imageUnavailable}</div>
             )}
             {productData.images.length > 1 && (
               <>
                 <button
                   className={`${styles.carouselButton} ${styles.previous}`}
                   onClick={() => changeImage(-1)}
-                  aria-label="Previous image"
+                  aria-label={text.previousImage}
                 >
                   ‹
                 </button>
                 <button
                   className={`${styles.carouselButton} ${styles.next}`}
                   onClick={() => changeImage(1)}
-                  aria-label="Next image"
+                  aria-label={text.nextImage}
                 >
                   ›
                 </button>
@@ -116,13 +308,13 @@ const ProductPage: React.FC = () => {
             )}
           </div>
           {productData.images.length > 1 && (
-            <div className={styles.thumbnails} aria-label="Choose product image">
+            <div className={styles.thumbnails} aria-label={text.chooseImage}>
               {productData.images.map((image, index) => (
                 <button
                   className={`${styles.thumbnail} ${currentImage === index ? styles.activeThumbnail : ""}`}
                   key={`${image}-${index}`}
                   onClick={() => setCurrentImage(index)}
-                  aria-label={`Show image ${index + 1}`}
+                  aria-label={`${text.showImage} ${index + 1}`}
                   aria-pressed={currentImage === index}
                 >
                   <img src={image} alt="" />
@@ -133,28 +325,28 @@ const ProductPage: React.FC = () => {
         </section>
 
         <section className={styles.summary}>
-          <p className={styles.eyebrow}>AVIATION676 / PRODUCTS</p>
-          <h1 className={styles.title}>{productData.title}</h1>
+          <p className={styles.eyebrow}>{text.products}</p>
+          <h1 className={styles.title}>{title}</h1>
           <div className={styles.reviewSummary}>
-            <span className={styles.starRating} aria-label="No customer ratings yet">☆☆☆☆☆</span>
-            <a href="#reviews">0 Reviews</a>
-            <a href="#qa">0 Answered Questions</a>
+            <span className={styles.starRating} aria-label={text.noRatings}>☆☆☆☆☆</span>
+            <a href="#reviews">0 {text.reviews}</a>
+            <a href="#qa">0 {text.questionsAnswered}</a>
           </div>
           <div className={styles.purchaseRow}>
             <p className={styles.price}>
-              RM {Number(productData.price).toLocaleString("en-MY", { minimumFractionDigits: 2 })}
+              RM {Number(productData.price).toLocaleString(language === "th" ? "th-TH" : "en-MY", { minimumFractionDigits: 2 })}
             </p>
             <button className={styles.orderButton} onClick={handleAddToCart}>
               <FaShoppingCart aria-hidden="true" />
-              Order via WhatsApp
+              {text.order}
             </button>
           </div>
-          <p className={styles.priceRange}>Option price range: <span>From RM -- to RM --</span></p>
+          <p className={styles.priceRange}>{text.optionPriceRange} <span>{text.from}</span></p>
           <div className={styles.shareRow}>
-            <strong>SHARE</strong>
-            <button type="button" onClick={handleShare}>Share product</button>
+          <strong>{text.share}</strong>
+          <button type="button" onClick={handleShare}>{text.shareProduct}</button>
             <button type="button" onClick={() => setIsWishlisted((saved) => !saved)}>
-              {isWishlisted ? "Saved to Wishlist" : "Add to Wishlist"}
+            {isWishlisted ? text.saved : text.wishlist}
             </button>
             <span role="status">{shareMessage}</span>
           </div>
@@ -164,39 +356,39 @@ const ProductPage: React.FC = () => {
       <section className={styles.variants} id="options">
         <div className={styles.sectionHeading}>
           <div>
-            <p className={styles.eyebrow}>ORDERING</p>
-            <h2>Available Options</h2>
+            <p className={styles.eyebrow}>{text.ordering}</p>
+            <h2>{text.availableOptions}</h2>
           </div>
-          <p className={styles.placeholderNote}>Option details are placeholders and can be replaced with product-specific data.</p>
+          <p className={styles.placeholderNote}>{text.placeholderNote}</p>
         </div>
         <div className={styles.tableScroller}>
           <table className={styles.variantTable}>
             <thead>
               <tr>
-                <th>Model #</th>
-                <th>Diameter</th>
-                <th>Engine Application</th>
-                <th>Horsepower</th>
-                <th>Mounting Bolts</th>
-                <th>Part Number</th>
-                <th>Price</th>
-                <th>Quantity</th>
-                <th>Buy</th>
+                <th>{text.model}</th>
+                <th>{text.diameter}</th>
+                <th>{text.engine}</th>
+                <th>{text.horsepower}</th>
+                <th>{text.mountingBolts}</th>
+                <th>{text.partNumber}</th>
+                <th>{text.price}</th>
+                <th>{text.quantity}</th>
+                <th>{text.buy}</th>
               </tr>
             </thead>
             <tbody>
               {placeholderVariants.map((variant, index) => (
                 <tr key={variant}>
                   <td>{variant}</td>
-                  <td>To be added</td>
-                  <td>To be added</td>
-                  <td>To be added</td>
-                  <td>To be added</td>
-                  <td>Pending</td>
-                  <td>RM {Number(productData.price).toFixed(2)}</td>
+                  <td>{text.toBeAdded}</td>
+                  <td>{text.toBeAdded}</td>
+                  <td>{text.toBeAdded}</td>
+                  <td>{text.toBeAdded}</td>
+                  <td>{text.pending}</td>
+                  <td>RM {Number(productData.price).toLocaleString(language === "th" ? "th-TH" : "en-MY", { minimumFractionDigits: 2 })}</td>
                   <td>
                     <input
-                      aria-label={`${variant} quantity`}
+                      aria-label={`${variant} ${text.quantity}`}
                       type="number"
                       min="1"
                       value={quantities[index]}
@@ -208,7 +400,7 @@ const ProductPage: React.FC = () => {
                   </td>
                   <td>
                     <button className={styles.tableAction} type="button" onClick={() => handleAddVariantToCart(index)}>
-                      Add to Cart
+                      {text.addToCart}
                     </button>
                   </td>
                 </tr>
@@ -216,78 +408,96 @@ const ProductPage: React.FC = () => {
             </tbody>
           </table>
         </div>
-        <p className={styles.subtotal}>Subtotal <strong>RM {cartSubtotal.toFixed(2)}</strong></p>
+        <p className={styles.subtotal}>{text.subtotal} <strong>RM {cartSubtotal.toFixed(2)}</strong></p>
       </section>
 
-      <nav className={styles.jumpNav} aria-label="Jump to product information">
-        <strong>JUMP TO</strong>
-        <a href="#overview">Overview</a>
-        <a href="#construction">Construction</a>
-        <a href="#specifications">Specifications</a>
-        <a href="#documents">Documents</a>
-        <a href="#reviews">Reviews</a>
-        <a href="#qa">Q&amp;A</a>
-        <a href="#catalog">View in Catalog</a>
+      <nav className={styles.jumpNav} aria-label={text.jumpTo}>
+        <strong>{text.jumpTo}</strong>
+        <a href="#overview">{text.overview}</a>
+        <a href="#construction">{text.construction}</a>
+        <a href="#specifications">{text.specifications}</a>
+        <a href="#documents">{text.documents}</a>
+        <a href="#reviews">{text.reviews}</a>
+        <a href="#qa">{text.qa}</a>
+        <a href="#catalog">{text.catalog}</a>
+        {youtubeVideoId && <a href="#video">{text.videoNav}</a>}
       </nav>
 
       <div className={styles.productSections}>
         <section className={styles.contentSection} id="overview">
-          <h2>Overview</h2>
-          <p>{productData.description || "Product overview placeholder. Add the product description here."}</p>
+          <h2>{text.overview}</h2>
+          <p>{description || (language === "th" ? "พื้นที่สำหรับคำอธิบายสินค้า" : "Product overview placeholder. Add the product description here.")}</p>
         </section>
 
         <section className={styles.contentSection} id="construction">
-          <h2>Construction</h2>
-          <p>Construction and material information placeholder. Add verified product details here.</p>
+          <h2>{text.construction}</h2>
+          <p>{text.constructionPlaceholder}</p>
         </section>
 
         <section className={styles.contentSection} id="specifications">
-          <h2>Specifications</h2>
-          {productData.features.length > 0 ? (
+          <h2>{text.specifications}</h2>
+          {features.length > 0 ? (
             <ul className={styles.specificationList}>
-              {productData.features.map((feature, index) => <li key={`${feature}-${index}`}>{feature}</li>)}
+              {features.map((feature, index) => <li key={`${feature}-${index}`}>{feature}</li>)}
             </ul>
           ) : (
             <dl className={styles.specificationList}>
-              <div><dt>Engine type</dt><dd>To be added</dd></div>
-              <div><dt>Maximum RPM</dt><dd>To be added</dd></div>
-              <div><dt>Number of blades</dt><dd>To be added</dd></div>
-              <div><dt>System weight</dt><dd>To be added</dd></div>
-              <div><dt>Standard finish</dt><dd>To be added</dd></div>
+              <div><dt>{text.engineType}</dt><dd>{text.toBeAdded}</dd></div>
+              <div><dt>{text.maxRpm}</dt><dd>{text.toBeAdded}</dd></div>
+              <div><dt>{text.blades}</dt><dd>{text.toBeAdded}</dd></div>
+              <div><dt>{text.weight}</dt><dd>{text.toBeAdded}</dd></div>
+              <div><dt>{text.finish}</dt><dd>{text.toBeAdded}</dd></div>
             </dl>
           )}
         </section>
 
         <section className={styles.contentSection} id="documents">
-          <h2>Documents</h2>
+          <h2>{text.documents}</h2>
           <ul className={styles.documentList}>
-            <li>Spec sheet <span>Coming soon</span></li>
-            <li>Owner&apos;s manual <span>Coming soon</span></li>
+            <li>{text.specSheet} <span>{text.comingSoon}</span></li>
+            <li>{text.manual} <span>{text.comingSoon}</span></li>
           </ul>
         </section>
 
+        {youtubeVideoId && (
+          <section className={styles.contentSection} id="video">
+            <h2>{text.video}</h2>
+            <div className={styles.videoFrame}>
+              <iframe
+                src={`https://www.youtube.com/embed/${youtubeVideoId}`}
+                title={`${title} - ${text.video}`}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+              />
+            </div>
+            <a className={styles.videoLink} href={`https://www.youtube.com/watch?v=${youtubeVideoId}`} target="_blank" rel="noopener noreferrer">
+              {text.watchOnYouTube}
+            </a>
+          </section>
+        )}
+
         <section className={styles.contentSection} id="reviews">
-          <h2>Reviews</h2>
+          <h2>{text.reviews}</h2>
           <div className={styles.reviewPanel}>
-            <div className={styles.reviewStars} aria-label="No reviews yet, zero out of five stars">☆☆☆☆☆</div>
-            <p>No reviews yet</p>
-            <button type="button" disabled>Submit a Review</button>
+            <div className={styles.reviewStars} aria-label={text.noReviews}>☆☆☆☆☆</div>
+            <p>{text.noReviews}</p>
+            <button type="button" disabled>{text.submitReview}</button>
           </div>
         </section>
 
         <section className={styles.contentSection} id="qa">
-          <h2>Q&amp;A</h2>
-          <p>No questions yet. Product questions will appear here.</p>
+          <h2>{text.qa}</h2>
+          <p>{text.noQuestions}</p>
           <div className={styles.questionForm}>
-            <input aria-label="Ask a product question" placeholder="Have a question?" disabled />
-            <button type="button" disabled>Submit</button>
+            <input aria-label={text.questionPlaceholder} placeholder={text.questionPlaceholder} disabled />
+            <button type="button" disabled>{text.submit}</button>
           </div>
         </section>
 
         <section className={styles.contentSection} id="catalog">
-          <h2>View in Catalog</h2>
-          <p>Catalog link placeholder.</p>
-          <button type="button" disabled>Catalog link coming soon</button>
+          <h2>{text.catalog}</h2>
+          <p>{text.catalogPlaceholder}</p>
+          <button type="button" disabled>{text.catalogComingSoon}</button>
         </section>
       </div>
     </main>

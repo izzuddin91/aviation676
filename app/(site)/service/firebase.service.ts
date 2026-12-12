@@ -210,10 +210,14 @@ export const uploadPhotoAndSubmit = async (
  */
 export const fetchProduct = async (productId: string): Promise<{
   title: string;
+  title_thai: string;
   price: number;
   features: string[];
+  features_thai: string[];
   images: string[];
   description: string;
+  description_thai: string;
+  youtubeLink: string;
 } | null> => {
   try {
     const docRef = doc(db, "products", productId);
@@ -234,11 +238,15 @@ export const fetchProduct = async (productId: string): Promise<{
     ].filter((image): image is string => typeof image === "string" && image.trim().length > 0);
 
     return {
-      title: data.title,
+      title: typeof data.title === "string" ? data.title : "",
+      title_thai: typeof data.title_thai === "string" ? data.title_thai : "",
       price: data.price,
-      features: data.features || [],
+      features: Array.isArray(data.features) ? data.features : [],
+      features_thai: Array.isArray(data.features_thai) ? data.features_thai : [],
       images,
       description: data.description || "",
+      description_thai: typeof data.description_thai === "string" ? data.description_thai : "",
+      youtubeLink: typeof data.youtubeLink === "string" ? data.youtubeLink : "",
     };
   } catch (error) {
     console.error("Error fetching product:", error);

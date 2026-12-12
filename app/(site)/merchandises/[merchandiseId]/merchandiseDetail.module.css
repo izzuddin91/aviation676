@@ -23,10 +23,42 @@
   color: #a53d2f;
 }
 
+.pageToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.languageToggle {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #d5dcda;
+  border-radius: 999px;
+}
+
+.languageToggle button {
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #435155;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.languageToggle button[aria-pressed="true"] {
+  background: #263638;
+  color: #fff;
+}
+
 .backButton:focus-visible,
 .carouselButton:focus-visible,
 .thumbnail:focus-visible,
-.orderButton:focus-visible {
+.orderButton:focus-visible,
+.languageToggle button:focus-visible {
   outline: 3px solid #d88a32;
   outline-offset: 3px;
 }
@@ -483,6 +515,30 @@
   white-space: pre-line;
 }
 
+.videoFrame {
+  position: relative;
+  width: min(100%, 880px);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #101718;
+}
+
+.videoFrame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.videoLink {
+  display: inline-block;
+  margin-top: 12px;
+  color: #a53d2f;
+  font-size: 14px;
+  text-underline-offset: 3px;
+}
+
 .specificationList {
   max-width: 880px;
   margin: 0;
@@ -576,6 +632,10 @@
 }
 
 @media (max-width: 760px) {
+  .pageToolbar {
+    align-items: flex-start;
+  }
+
   .sectionHeading {
     align-items: flex-start;
     flex-direction: column;
